@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-gray-950 text-gray-100 antialiased">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hourly Grind | Platform Stats</title>
+    <meta name="description" content="Platform-wide statistics for Hourly Grind workout tracker.">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        indigo: { 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 900: '#312e81', 950: '#1e1b4b' },
+                        emerald: { 400: '#34d399', 500: '#10b981' },
+                    },
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-enter {
+            animation: countUp 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-900 via-[#130f24] to-black">
+    <!-- Background glow -->
+    <div
+        class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-600/20 blur-[120px] pointer-events-none">
+    </div>
+    <div
+        class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-600/10 blur-[120px] pointer-events-none">
+    </div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Header -->
+        <header class="mb-10 flex items-center justify-between">
+            <div>
+                <a href="/"
+                    class="inline-flex items-center gap-2 text-gray-400 hover:text-indigo-400 transition-colors text-sm mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                        <path fill-rule="evenodd"
+                            d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    Back to App
+                </a>
+                <h1
+                    class="font-display text-3xl sm:text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-indigo-600">
+                    Platform Stats
+                </h1>
+                <p class="text-gray-400 text-sm mt-1">Real-time platform-wide statistics</p>
+            </div>
+            <div id="last-updated" class="text-xs text-gray-600"></div>
+        </header>
+
+        <!-- Loading -->
+        <div id="stats-loading" class="flex items-center justify-center p-16">
+            <div class="flex flex-col items-center gap-4">
+                <div class="h-10 w-10 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin"></div>
+                <span class="text-gray-400 font-medium">Loading platform stats...</span>
+            </div>
+        </div>
+
+        <!-- Stats Content (hidden until loaded) -->
+        <div id="stats-content" class="hidden space-y-6">
+            <!-- Hero Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="glass-panel rounded-2xl p-6 text-center stat-enter" style="animation-delay: 0.1s">
+                    <div class="text-xs text-gray-500 uppercase tracking-wider font-bold mb-2">👥 Total Users</div>
+                    <div id="stat-users" class="font-display text-4xl font-black text-indigo-400">0</div>
+                    <p class="text-xs text-gray-600 mt-1">registered accounts</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-6 text-center stat-enter" style="animation-delay: 0.2s">
+                    <div class="text-xs text-gray-500 uppercase tracking-wider font-bold mb-2">📅 Workout Days</div>
+                    <div id="stat-workout-days" class="font-display text-4xl font-black text-emerald-400">0</div>
+                    <p class="text-xs text-gray-600 mt-1">total logged days</p>
+                </div>
+                <div class="glass-panel rounded-2xl p-6 text-center stat-enter" style="animation-delay: 0.3s">
+                    <div class="text-xs text-gray-500 uppercase tracking-wider font-bold mb-2">💪 Total Reps</div>
+                    <div id="stat-total-reps" class="font-display text-4xl font-black text-rose-400">0</div>
+                    <p class="text-xs text-gray-600 mt-1">across all users</p>
+                </div>
+            </div>
+
+            <!-- Exercise Breakdown -->
+            <div class="glass-panel rounded-2xl p-6 stat-enter" style="animation-delay: 0.4s">
+                <h2 class="text-sm font-bold text-gray-300 mb-4">📊 Exercise Breakdown</h2>
+                <div id="exercise-breakdown" class="space-y-3">
+                    <p class="text-gray-600 text-sm italic">No data yet.</p>
+                </div>
+            </div>
+
+            <!-- Platform Health -->
+            <div class="glass-panel rounded-2xl p-6 stat-enter" style="animation-delay: 0.5s">
+                <h2 class="text-sm font-bold text-gray-300 mb-4">⚙️ Platform Info</h2>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <span class="text-gray-500">KV Entries:</span>
+                        <span id="stat-kv-keys" class="text-gray-300 font-medium ml-2">0</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-500">Data Sampled:</span>
+                        <span id="stat-sampled" class="text-gray-300 font-medium ml-2">0 entries</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-500">Avg Reps/Day:</span>
+                        <span id="stat-avg-reps" class="text-gray-300 font-medium ml-2">0</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-500">Avg Days/User:</span>
+                        <span id="stat-avg-days" class="text-gray-300 font-medium ml-2">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Refresh -->
+            <div class="text-center">
+                <button onclick="loadStats()"
+                    class="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition-all active:scale-95">
+                    🔄 Refresh Stats
+                </button>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="stats-error" class="hidden text-center py-16">
+            <div class="text-4xl mb-4">⚠️</div>
+            <p class="text-red-400 font-medium">Failed to load stats.</p>
+            <button onclick="loadStats()"
+                class="mt-4 px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg text-sm transition-colors">Try
+                Again</button>
+        </div>
+    </div>
+
+    <script>
+        async function loadStats() {
+            const loading = document.getElementById('stats-loading');
+            const content = document.getElementById('stats-content');
+            const error = document.getElementById('stats-error');
+
+            loading.classList.remove('hidden');
+            content.classList.add('hidden');
+            error.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/sync?action=stats');
+                if (!res.ok) throw new Error('Failed to fetch');
+                const data = await res.json();
+
+                // Populate
+                document.getElementById('stat-users').textContent = data.totalUsers.toLocaleString();
+                document.getElementById('stat-workout-days').textContent = data.totalWorkoutDays.toLocaleString();
+                document.getElementById('stat-total-reps').textContent = data.totalReps.toLocaleString();
+                document.getElementById('stat-kv-keys').textContent = data.totalKvKeys.toLocaleString();
+                document.getElementById('stat-sampled').textContent = `${data.sampledEntries} entries`;
+
+                const avgReps = data.totalWorkoutDays > 0 ? Math.round(data.totalReps / data.totalWorkoutDays) : 0;
+                const avgDays = data.totalUsers > 0 ? (data.totalWorkoutDays / data.totalUsers).toFixed(1) : 0;
+                document.getElementById('stat-avg-reps').textContent = avgReps.toLocaleString();
+                document.getElementById('stat-avg-days').textContent = avgDays;
+
+                // Exercise breakdown
+                const breakdown = document.getElementById('exercise-breakdown');
+                const exercises = data.exerciseCounts || {};
+                const exKeys = Object.keys(exercises);
+
+                if (exKeys.length > 0) {
+                    const maxReps = Math.max(...Object.values(exercises));
+                    breakdown.innerHTML = '';
+
+                    const colorMap = {
+                        pushups: 'bg-indigo-500', squats: 'bg-emerald-500', situps: 'bg-rose-500',
+                        pullups: 'bg-amber-500', burpees: 'bg-cyan-500'
+                    };
+
+                    exKeys.sort((a, b) => exercises[b] - exercises[a]).forEach(key => {
+                        const pct = maxReps > 0 ? (exercises[key] / maxReps * 100) : 0;
+                        const name = key.charAt(0).toUpperCase() + key.slice(1);
+                        const color = colorMap[key] || 'bg-purple-500';
+                        const div = document.createElement('div');
+                        div.innerHTML = `
+                            <div class="flex justify-between items-center text-sm mb-1">
+                                <span class="text-gray-300 font-medium">${name}</span>
+                                <span class="text-gray-400">${exercises[key].toLocaleString()} reps</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2 overflow-hidden">
+                                <div class="${color} h-2 rounded-full transition-all duration-1000 ease-out" style="width: ${pct}%"></div>
+                            </div>
+                        `;
+                        breakdown.appendChild(div);
+                    });
+                }
+
+                document.getElementById('last-updated').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+
+                loading.classList.add('hidden');
+                content.classList.remove('hidden');
+            } catch (err) {
+                console.error('Stats error:', err);
+                loading.classList.add('hidden');
+                error.classList.remove('hidden');
+            }
+        }
+
+        // Load on page load
+        loadStats();
+    </script>
+</body>
+
+</html>

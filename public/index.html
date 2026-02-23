@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-gray-950 text-gray-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Hourly Grind | Workout Tracker</title>
+    <meta name="description"
+        content="Build discipline, one hour at a time. Track pushups, squats, and situps throughout the day with cloud sync.">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Hourly Grind">
+    <link rel="apple-touch-icon" href="/icon-512.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        indigo: {
+                            400: '#818cf8', 500: '#6366f1', 600: '#4f46e5',
+                            900: '#312e81', 950: '#1e1b4b',
+                        },
+                        emerald: { 400: '#34d399', 500: '#10b981' },
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'floatY 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        floatY: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Modern aesthetic utilities */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .check-anim {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .check-anim:hover {
+            transform: scale(1.1);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        .custom-checkbox {
+            appearance: none;
+            background-color: transparent;
+            margin: 0;
+            font: inherit;
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 2px solid #52525b;
+            border-radius: 0.375rem;
+            transform: translateY(-0.075em);
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .custom-checkbox::before {
+            content: "";
+            width: 0.85em;
+            height: 0.85em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em white;
+            background-color: transparent;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        .custom-checkbox:checked {
+            background-color: #6366f1;
+            border-color: #6366f1;
+        }
+
+        .custom-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        .custom-checkbox.squats:checked {
+            background-color: #34d399;
+            border-color: #34d399;
+        }
+
+        .custom-checkbox.situps:checked {
+            background-color: #f43f5e;
+            border-color: #f43f5e;
+        }
+
+        .custom-checkbox.custom:checked {
+            background-color: #fbbf24;
+            border-color: #fbbf24;
+        }
+
+        .strikethrough-text {
+            text-decoration: line-through;
+            color: #52525b;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes gradient-xy {
+
+            0%,
+            100% {
+                background-size: 400% 400%;
+                background-position: left center;
+            }
+
+            50% {
+                background-size: 200% 200%;
+                background-position: right center;
+            }
+        }
+
+        .animate-gradient-xy {
+            animation: gradient-xy 15s ease infinite;
+        }
+
+        .progress-shine {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0) 100%);
+            transform: translateX(-100%);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .rep-input {
+            width: 3ch;
+            background: transparent;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+            text-align: center;
+            color: #9ca3af;
+            transition: all 0.2s;
+        }
+
+        .rep-input:focus {
+            outline: none;
+            border-bottom-color: #818cf8;
+            color: #e5e7eb;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        /* Install banner animation */
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .slide-up {
+            animation: slideUp 0.4s ease-out;
+        }
+
+        /* Streak flame animation */
+        @keyframes flicker {
+
+            0%,
+            100% {
+                transform: scaleY(1);
+            }
+
+            25% {
+                transform: scaleY(1.05) scaleX(0.97);
+            }
+
+            50% {
+                transform: scaleY(0.95) scaleX(1.03);
+            }
+
+            75% {
+                transform: scaleY(1.03) scaleX(0.98);
+            }
+        }
+
+        .flame-flicker {
+            animation: flicker 1.5s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        /* Login page */
+        .login-container {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen animate-gradient-xy bg-gradient-to-br from-gray-900 via-[#130f24] to-black overflow-x-hidden">
+
+    <!-- Background glow effects -->
+    <div
+        class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-600/20 blur-[120px] pointer-events-none">
+    </div>
+    <div
+        class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-600/10 blur-[120px] pointer-events-none">
+    </div>
+
+    <!-- Status Toast Notifications container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- PWA Install Banner (hidden by default) -->
+    <div id="install-banner" class="fixed bottom-0 left-0 right-0 z-[100] hidden">
+        <div
+            class="slide-up glass-panel mx-4 mb-4 rounded-2xl p-4 border border-indigo-500/30 shadow-2xl shadow-indigo-900/30 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-indigo-500/20 flex items-center justify-center flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-6 h-6 text-indigo-400">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="font-bold text-white text-sm">Install Hourly Grind</p>
+                <p class="text-xs text-gray-400">Add to home screen for a native app experience</p>
+            </div>
+            <button id="install-btn"
+                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition-all active:scale-95 flex-shrink-0">Install</button>
+            <button id="install-dismiss" class="text-gray-500 hover:text-gray-300 p-1 flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== LOGIN SCREEN ========== -->
+    <div id="login-screen" class="login-container px-4 hidden">
+        <div class="w-full max-w-sm">
+            <!-- Logo / Hero -->
+            <div class="text-center mb-10">
+                <div
+                    class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-2xl shadow-indigo-500/30 mb-6 animate-float">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-10 h-10 text-white">
+                        <path fill-rule="evenodd"
+                            d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h7.268a.75.75 0 01.548 1.262l-10.5 11.25a.75.75 0 01-1.272-.71l1.992-7.302H3.75a.75.75 0 01-.548-1.262l10.5-11.25a.75.75 0 01.913-.143z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <h1
+                    class="font-display text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-indigo-600 mb-2">
+                    Hourly Grind
+                </h1>
+                <p class="text-gray-400">Build discipline, one hour at a time.</p>
+            </div>
+
+            <!-- Login Card -->
+            <div class="glass-panel rounded-3xl p-8 shadow-2xl">
+                <h2 class="text-xl font-bold text-white mb-1">Welcome</h2>
+                <p class="text-sm text-gray-400 mb-6">Enter your email or phone to start tracking — or to access your
+                    existing progress on a new device.</p>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">Email or
+                            Phone Number</label>
+                        <input type="text" id="login-identifier"
+                            class="w-full bg-gray-950/60 border border-gray-700 text-sm rounded-xl px-4 py-3.5 text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all placeholder-gray-600"
+                            placeholder="e.g. you@email.com or +1234567890" autocomplete="email">
+                    </div>
+                    <div id="login-error"
+                        class="hidden text-rose-400 text-sm bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3">
+                    </div>
+                </div>
+
+                <button id="login-btn" onclick="handleLogin()"
+                    class="w-full mt-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-xl shadow-indigo-500/30 transition-all active:scale-[0.98] font-bold text-lg flex items-center justify-center gap-2">
+                    <span id="login-btn-text">Continue</span>
+                    <svg id="login-spinner" class="hidden animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg"
+                        fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z">
+                        </path>
+                    </svg>
+                </button>
+
+                <p class="text-xs text-gray-600 text-center mt-4">No passwords needed. Your email or phone is your key.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== EXERCISE SETUP SCREEN (New Users) ========== -->
+    <div id="setup-screen" class="login-container px-4 hidden">
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <div
+                    class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-indigo-600 shadow-xl shadow-indigo-500/20 mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                        class="w-7 h-7 text-white">
+                        <path fill-rule="evenodd"
+                            d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 000 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.07c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 00-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <h2 class="font-display text-2xl font-black text-white mb-1">Set Up Your Workout</h2>
+                <p class="text-sm text-gray-400">Pick exercises and configure your daily grind. You can always change
+                    this later in Settings.</p>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-6 shadow-2xl space-y-5">
+                <!-- Predefined Exercises -->
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-3 tracking-wider">Choose
+                        Exercises</label>
+                    <div class="space-y-2" id="setup-exercises">
+                        <!-- Pushups -->
+                        <label
+                            class="flex items-center gap-4 p-3 rounded-xl bg-gray-950/40 border border-gray-800 hover:border-indigo-500/40 cursor-pointer transition-all group"
+                            id="setup-ex-pushups">
+                            <input type="checkbox" checked class="hidden" data-exercise="pushups">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center flex-shrink-0 group-has-[:checked]:bg-indigo-500/40 transition-colors">
+                                <span class="text-lg">💪</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-200 text-sm">Pushups</div>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Sets</span>
+                                    <input type="number" value="4" min="1" max="10" data-field="freq"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                                <span class="text-gray-600 mt-4">×</span>
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Reps</span>
+                                    <input type="number" value="10" min="1" max="100" data-field="reps"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div
+                                class="w-6 h-6 rounded-md border-2 border-gray-600 flex items-center justify-center group-has-[:checked]:bg-indigo-500 group-has-[:checked]:border-indigo-500 transition-all flex-shrink-0">
+                                <svg class="w-4 h-4 text-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        </label>
+
+                        <!-- Squats -->
+                        <label
+                            class="flex items-center gap-4 p-3 rounded-xl bg-gray-950/40 border border-gray-800 hover:border-emerald-500/40 cursor-pointer transition-all group"
+                            id="setup-ex-squats">
+                            <input type="checkbox" checked class="hidden" data-exercise="squats">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center flex-shrink-0 group-has-[:checked]:bg-emerald-500/40 transition-colors">
+                                <span class="text-lg">🦵</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-200 text-sm">Squats</div>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Sets</span>
+                                    <input type="number" value="4" min="1" max="10" data-field="freq"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                                <span class="text-gray-600 mt-4">×</span>
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Reps</span>
+                                    <input type="number" value="10" min="1" max="100" data-field="reps"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div
+                                class="w-6 h-6 rounded-md border-2 border-gray-600 flex items-center justify-center group-has-[:checked]:bg-emerald-500 group-has-[:checked]:border-emerald-500 transition-all flex-shrink-0">
+                                <svg class="w-4 h-4 text-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        </label>
+
+                        <!-- Situps -->
+                        <label
+                            class="flex items-center gap-4 p-3 rounded-xl bg-gray-950/40 border border-gray-800 hover:border-rose-500/40 cursor-pointer transition-all group"
+                            id="setup-ex-situps">
+                            <input type="checkbox" checked class="hidden" data-exercise="situps">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-rose-500/20 flex items-center justify-center flex-shrink-0 group-has-[:checked]:bg-rose-500/40 transition-colors">
+                                <span class="text-lg">🏋️</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-200 text-sm">Situps</div>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Sets</span>
+                                    <input type="number" value="4" min="1" max="10" data-field="freq"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                                <span class="text-gray-600 mt-4">×</span>
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Reps</span>
+                                    <input type="number" value="10" min="1" max="100" data-field="reps"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div
+                                class="w-6 h-6 rounded-md border-2 border-gray-600 flex items-center justify-center group-has-[:checked]:bg-rose-500 group-has-[:checked]:border-rose-500 transition-all flex-shrink-0">
+                                <svg class="w-4 h-4 text-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        </label>
+
+                        <!-- Pull-ups (optional) -->
+                        <label
+                            class="flex items-center gap-4 p-3 rounded-xl bg-gray-950/40 border border-gray-800 hover:border-amber-500/40 cursor-pointer transition-all group"
+                            id="setup-ex-pullups">
+                            <input type="checkbox" class="hidden" data-exercise="pullups">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0 group-has-[:checked]:bg-amber-500/40 transition-colors">
+                                <span class="text-lg">🤸</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-200 text-sm">Pull-ups</div>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Sets</span>
+                                    <input type="number" value="3" min="1" max="10" data-field="freq"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                                <span class="text-gray-600 mt-4">×</span>
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Reps</span>
+                                    <input type="number" value="5" min="1" max="100" data-field="reps"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div
+                                class="w-6 h-6 rounded-md border-2 border-gray-600 flex items-center justify-center group-has-[:checked]:bg-amber-500 group-has-[:checked]:border-amber-500 transition-all flex-shrink-0">
+                                <svg class="w-4 h-4 text-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        </label>
+
+                        <!-- Burpees (optional) -->
+                        <label
+                            class="flex items-center gap-4 p-3 rounded-xl bg-gray-950/40 border border-gray-800 hover:border-cyan-500/40 cursor-pointer transition-all group"
+                            id="setup-ex-burpees">
+                            <input type="checkbox" class="hidden" data-exercise="burpees">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center flex-shrink-0 group-has-[:checked]:bg-cyan-500/40 transition-colors">
+                                <span class="text-lg">🔥</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-200 text-sm">Burpees</div>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Sets</span>
+                                    <input type="number" value="2" min="1" max="10" data-field="freq"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                                <span class="text-gray-600 mt-4">×</span>
+                                <div class="flex flex-col items-center">
+                                    <span class="mb-0.5">Reps</span>
+                                    <input type="number" value="10" min="1" max="100" data-field="reps"
+                                        class="w-12 bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-center text-sm outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div
+                                class="w-6 h-6 rounded-md border-2 border-gray-600 flex items-center justify-center group-has-[:checked]:bg-cyan-500 group-has-[:checked]:border-cyan-500 transition-all flex-shrink-0">
+                                <svg class="w-4 h-4 text-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Add Custom Exercise -->
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">Add Custom
+                        Exercise</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="setup-custom-name" placeholder="e.g. Lunges, Planks, Dips..."
+                            class="flex-1 bg-gray-950/60 border border-gray-700 text-sm rounded-xl px-4 py-2.5 text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent placeholder-gray-600">
+                        <button onclick="addSetupCustomExercise()"
+                            class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition-all active:scale-95 flex-shrink-0">Add</button>
+                    </div>
+                    <div id="setup-custom-list" class="mt-2 space-y-2"></div>
+                </div>
+
+                <!-- Active Hours -->
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">Active
+                        Hours</label>
+                    <div class="flex items-center gap-3">
+                        <select id="setup-start-hour"
+                            class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm outline-none focus:border-indigo-500"></select>
+                        <span class="text-gray-600">to</span>
+                        <select id="setup-end-hour"
+                            class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm outline-none focus:border-indigo-500"></select>
+                    </div>
+                </div>
+
+                <div id="setup-error"
+                    class="hidden text-rose-400 text-sm bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3">
+                </div>
+
+                <!-- Setup Notifications -->
+                <div class="mt-4 p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-xl">
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                        <div class="mt-0.5">
+                            <input type="checkbox" id="setup-notif-toggle" checked class="hidden">
+                            <div
+                                class="w-5 h-5 rounded border border-indigo-500 flex items-center justify-center bg-gray-900 group-has-[:checked]:bg-indigo-500 transition-colors">
+                                <svg class="w-3.5 h-3.5 text-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-gray-200">Enable Hourly Reminders</div>
+                            <div class="text-xs text-indigo-300 mt-0.5">We'll ping you when it's time for a set
+                                (requires browser permission on next step)</div>
+                        </div>
+                    </label>
+                </div>
+
+                <button onclick="handleSetupComplete()"
+                    class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white shadow-xl shadow-indigo-500/30 transition-all active:scale-[0.98] font-bold text-lg">
+                    Start Grinding 💪
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN APP ========== -->
+    <div id="app-screen" class="hidden">
+        <div class="relative max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-10 pb-24">
+
+            <!-- Header (compact on mobile) -->
+            <header class="mb-4 sm:mb-8 flex items-center justify-between">
+                <div>
+                    <h1
+                        class="font-display text-2xl sm:text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-indigo-600">
+                        Hourly Grind
+                    </h1>
+                    <div id="current-date" class="text-gray-400 text-xs sm:text-base">Loading...</div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Sync Status -->
+                    <div class="glass-panel px-2.5 py-2 rounded-xl flex items-center gap-1.5 text-sm"
+                        title="Sync Status">
+                        <div class="relative flex h-2 w-2">
+                            <span id="sync-ping"
+                                class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span id="sync-dot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </div>
+                        <span id="sync-label" class="text-gray-400 hidden sm:inline text-xs">Synced</span>
+                    </div>
+
+                    <!-- History Button -->
+                    <button onclick="toggleHistory()"
+                        class="glass-panel p-2 rounded-xl hover:bg-gray-800/50 transition-colors group" title="History">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 group-hover:text-amber-400 transition-colors">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                        </svg>
+                    </button>
+
+                    <!-- Account Button -->
+                    <button onclick="toggleAccount()"
+                        class="glass-panel p-2 rounded-xl hover:bg-gray-800/50 transition-colors group" title="Account">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 group-hover:text-cyan-400 transition-colors">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg>
+                    </button>
+
+                    <!-- Settings Button -->
+                    <button onclick="toggleSettings()"
+                        class="glass-panel p-2 rounded-xl hover:bg-gray-800/50 transition-colors group"
+                        title="Settings">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 group-hover:text-indigo-400 transition-colors transition-transform duration-500 group-hover:rotate-90">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Compact Stats Row (always 3-col) -->
+            <section class="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-8">
+                <!-- Streak -->
+                <div class="glass-panel rounded-xl sm:rounded-2xl p-3 sm:p-5 flex items-center gap-2 sm:gap-4">
+                    <div
+                        class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-orange-500/15 flex items-center justify-center flex-shrink-0">
+                        <span class="text-base sm:text-2xl flame-flicker">🔥</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider font-bold truncate">
+                            Streak</div>
+                        <div id="streak-count" class="font-display text-lg sm:text-2xl font-black text-orange-400">0
+                            <span class="text-[10px] sm:text-sm font-normal text-gray-500">d</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today -->
+                <div class="glass-panel rounded-xl sm:rounded-2xl p-3 sm:p-5 flex items-center gap-2 sm:gap-4">
+                    <div
+                        class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-indigo-500/15 flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                            class="w-4 h-4 sm:w-6 sm:h-6 text-indigo-400">
+                            <path fill-rule="evenodd"
+                                d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h7.268a.75.75 0 01.548 1.262l-10.5 11.25a.75.75 0 01-1.272-.71l1.992-7.302H3.75a.75.75 0 01-.548-1.262l10.5-11.25a.75.75 0 01.913-.143z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider font-bold truncate">
+                            Today</div>
+                        <div id="today-progress" class="font-display text-lg sm:text-2xl font-black text-indigo-400">
+                            0<span class="text-[10px] sm:text-sm font-normal text-gray-500">%</span></div>
+                    </div>
+                </div>
+
+                <!-- Total Reps -->
+                <div class="glass-panel rounded-xl sm:rounded-2xl p-3 sm:p-5 flex items-center gap-2 sm:gap-4">
+                    <div
+                        class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-emerald-500/15 flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                            class="w-4 h-4 sm:w-6 sm:h-6 text-emerald-400">
+                            <path fill-rule="evenodd"
+                                d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider font-bold truncate">
+                            Reps</div>
+                        <div id="total-reps-today" class="font-display text-lg sm:text-2xl font-black text-emerald-400">
+                            0</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compact Progress Bar -->
+            <section
+                class="glass-panel rounded-xl sm:rounded-2xl p-3 sm:p-5 mb-4 sm:mb-8 relative overflow-hidden group">
+                <div
+                    class="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
+                </div>
+                <div class="flex justify-between items-center mb-2">
+                    <div class="text-xs sm:text-sm font-semibold text-gray-300">Daily Progress</div>
+                    <div id="progress-fraction" class="text-xs sm:text-sm font-medium text-gray-500">0/0</div>
+                </div>
+                <div
+                    class="w-full bg-gray-800 rounded-full h-2.5 sm:h-3 overflow-hidden shadow-inner border border-gray-700">
+                    <div id="progress-bar-fill"
+                        class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden"
+                        style="width: 0%">
+                        <div class="progress-shine"></div>
+                    </div>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-3" id="stats-container"></div>
+            </section>
+
+
+
+
+
+            <!-- ========== DAILY GOAL + QUOTE ROW ========== -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                <!-- Daily Goal -->
+                <div
+                    class="glass-panel rounded-2xl p-5 relative overflow-hidden group hover:bg-gray-800/20 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="relative flex-shrink-0">
+                            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.05)"
+                                    stroke-width="6" />
+                                <circle id="goal-ring" cx="50" cy="50" r="40" fill="none" stroke="#6366f1"
+                                    stroke-width="6" stroke-linecap="round" stroke-dasharray="251.33"
+                                    stroke-dashoffset="251.33" class="transition-all duration-1000 ease-out" />
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span id="goal-percent"
+                                    class="font-display text-lg font-black text-indigo-400">0%</span>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-xs text-gray-500 uppercase tracking-wider font-bold mb-1">🎯 Daily Goal
+                            </div>
+                            <div class="text-gray-300 text-sm">
+                                <span id="goal-current" class="font-bold text-lg text-white">0</span>
+                                <span class="text-gray-500"> / </span>
+                                <span id="goal-target" class="text-gray-400">0 reps</span>
+                            </div>
+                            <div class="mt-2 flex gap-2">
+                                <input type="number" id="goal-input" placeholder="Set goal..."
+                                    class="w-24 bg-gray-950/50 border border-gray-700 rounded-lg px-2 py-1 text-white text-xs outline-none focus:border-indigo-500 placeholder-gray-600">
+                                <button onclick="setDailyGoal()"
+                                    class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition-all active:scale-95">Set</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motivational Quote -->
+                <div
+                    class="glass-panel rounded-2xl p-5 flex flex-col justify-between group hover:bg-gray-800/20 transition-all">
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wider font-bold mb-3">💬 Daily Motivation
+                        </div>
+                        <blockquote id="daily-quote" class="text-gray-300 text-sm italic leading-relaxed">
+                            "The only bad workout is the one that didn't happen."
+                        </blockquote>
+                        <p id="daily-quote-author" class="text-xs text-gray-500 mt-2 text-right">— Unknown</p>
+                    </div>
+                    <button onclick="refreshQuote()"
+                        class="mt-3 self-start text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3">
+                            <path fill-rule="evenodd"
+                                d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H4.568a.75.75 0 00-.75.75v3.664a.75.75 0 001.5 0v-1.834l.401.349a7 7 0 0011.712-3.138.75.75 0 00-1.449-.39zm-1.768-8.816a.75.75 0 00-1.5 0v1.834l-.401-.349A7 7 0 00.131 7.231a.75.75 0 001.449.39 5.5 5.5 0 019.201-2.466l.312.311H8.66a.75.75 0 000 1.5h3.664a.75.75 0 00.75-.75V2.608z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        New quote
+                    </button>
+                </div>
+            </section>
+
+            <!-- Hourly Schedule Grid (primary interaction — kept near top) -->
+            <div class="relative">
+                <div
+                    class="absolute left-[27px] sm:left-[35px] top-4 md:top-6 bottom-8 w-px bg-gradient-to-b from-indigo-500/50 via-gray-700 to-transparent z-0">
+                </div>
+                <div id="hourly-grid-container" class="space-y-4 sm:space-y-6 relative z-10">
+                    <div class="flex items-center justify-center p-12">
+                        <svg class="animate-spin -ml-1 mr-3 h-8 w-8 text-indigo-500" xmlns="http://www.w3.org/2000/svg"
+                            fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                        <span class="text-gray-400 font-medium">Loading your grind schedule...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== BELOW THE GRID: Stats & Insights ========== -->
+
+            <!-- Weekly Chart -->
+            <section class="glass-panel rounded-2xl p-5 mt-8 mb-8 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-300">📊 This Week</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Daily completion rate</p>
+                    </div>
+                    <div id="weekly-total" class="text-right">
+                        <div class="text-xs text-gray-500 uppercase tracking-wider font-bold">Week Total</div>
+                        <div class="font-display font-bold text-lg text-indigo-400">0 <span
+                                class="text-xs text-gray-500">reps</span></div>
+                    </div>
+                </div>
+                <div id="weekly-chart" class="flex items-end gap-2 h-32">
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                        <div class="w-full bg-gray-800 rounded-t-lg" style="height: 10%"></div><span
+                            class="text-[10px] text-gray-600">Mon</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                        <div class="w-full bg-gray-800 rounded-t-lg" style="height: 10%"></div><span
+                            class="text-[10px] text-gray-600">Tue</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                        <div class="w-full bg-gray-800 rounded-t-lg" style="height: 10%"></div><span
+                            class="text-[10px] text-gray-600">Wed</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                        <div class="w-full bg-gray-800 rounded-t-lg" style="height: 10%"></div><span
+                            class="text-[10px] text-gray-600">Thu</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                        <div class="w-full bg-gray-800 rounded-t-lg" style="height: 10%"></div><span
+                            class="text-[10px] text-gray-600">Fri</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                        <div class="w-full bg-gray-800 rounded-t-lg" style="height: 10%"></div><span
+                            class="text-[10px] text-gray-600">Sat</span>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center gap-1">
+                        <div class="w-full bg-gray-800 rounded-t-lg" style="height: 10%"></div><span
+                            class="text-[10px] text-gray-600">Sun</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Achievements & Records Row -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+                <!-- Achievements -->
+                <div class="glass-panel rounded-2xl p-5 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-300">🏆 Achievements</h3>
+                            <p class="text-xs text-gray-500 mt-0.5"><span id="badges-unlocked">0</span> / <span
+                                    id="badges-total">0</span> unlocked</p>
+                        </div>
+                    </div>
+                    <div id="achievements-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    </div>
+                </div>
+
+                <!-- Personal Records -->
+                <div class="glass-panel rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-gray-300">⚡ Personal Records</h3>
+                    </div>
+                    <div id="records-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="text-center text-gray-600 text-xs italic p-4 col-span-full">Complete workouts to
+                            track records!</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ========== FLOATING TIMER FAB ========== -->
+    <div id="timer-fab" class="fixed bottom-6 right-6 z-[100]">
+        <!-- Expanded Timer Popup -->
+        <div id="timer-popup"
+            class="hidden absolute bottom-16 right-0 w-64 glass-panel rounded-2xl p-4 border border-gray-700 shadow-2xl animate-in">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Rest Timer</span>
+                <select id="timer-duration"
+                    class="bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-white text-[10px] outline-none focus:border-indigo-500">
+                    <option value="30">30s</option>
+                    <option value="45">45s</option>
+                    <option value="60" selected>60s</option>
+                    <option value="90">90s</option>
+                    <option value="120">2m</option>
+                    <option value="180">3m</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="relative flex-shrink-0">
+                    <svg class="w-16 h-16 -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8" />
+                        <circle id="timer-ring" cx="50" cy="50" r="42" fill="none" stroke="#f43f5e" stroke-width="8"
+                            stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="0"
+                            class="transition-all duration-1000 ease-linear" />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span id="timer-display" class="font-display text-lg font-black text-white">1:00</span>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <button id="timer-start" onclick="toggleTimer()"
+                        class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition-all active:scale-95">
+                        <span id="timer-btn-text">Start</span>
+                    </button>
+                    <button onclick="resetTimer()"
+                        class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-xs font-medium transition-all active:scale-95">Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAB Button -->
+        <button onclick="toggleTimerPopup()"
+            class="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/30 flex items-center justify-center transition-all active:scale-90 relative">
+            <svg id="timer-fab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                class="w-6 h-6">
+                <path fill-rule="evenodd"
+                    d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z"
+                    clip-rule="evenodd" />
+            </svg>
+            <span id="timer-fab-countdown" class="hidden font-display text-sm font-black"></span>
+        </button>
+    </div>
+
+    <!-- ========== MODALS ========== -->
+
+    <!-- Calendar / History Modal -->
+    <div id="history-modal" class="fixed inset-0 z-[110] hidden items-center justify-center">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="toggleHistory()"></div>
+        <div class="relative w-full max-w-2xl max-h-[80vh] flex flex-col bg-gray-900 border border-gray-800 rounded-3xl shadow-2xl transform scale-95 opacity-0 transition-all duration-300 mx-4"
+            id="history-content">
+            <div class="p-6 border-b border-gray-800 flex justify-between items-center shrink-0">
+                <div>
+                    <h2 class="text-xl font-display font-bold text-white">Workout History</h2>
+                    <p class="text-sm text-gray-400 mt-1">Review your past performance.</p>
+                </div>
+                <button onclick="toggleHistory()" class="text-gray-500 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="history-list" class="p-6 overflow-y-auto grow space-y-4">
+                <div class="text-center text-gray-500 py-8">
+                    <div class="animate-pulse flex flex-col items-center">
+                        <div
+                            class="h-8 w-8 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin mb-4">
+                        </div>
+                        Loading history...
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-800 flex justify-between items-center shrink-0">
+                <a href="/stats.html"
+                    class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5">
+                        <path
+                            d="M15.5 2A1.5 1.5 0 0014 3.5v13a1.5 1.5 0 001.5 1.5h1a1.5 1.5 0 001.5-1.5v-13A1.5 1.5 0 0016.5 2h-1zM9.5 6A1.5 1.5 0 008 7.5v9A1.5 1.5 0 009.5 18h1a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0010.5 6h-1zM3.5 10A1.5 1.5 0 002 11.5v5A1.5 1.5 0 003.5 18h1A1.5 1.5 0 006 16.5v-5A1.5 1.5 0 004.5 10h-1z" />
+                    </svg>
+                    Platform Stats
+                </a>
+                <button onclick="exportHistory()"
+                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold transition-all active:scale-95 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                        <path
+                            d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z" />
+                        <path
+                            d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                    </svg>
+                    Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Modal -->
+    <div id="account-modal" class="fixed inset-0 z-[110] hidden items-center justify-center">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="toggleAccount()"></div>
+        <div class="relative w-full max-w-md bg-gray-900 border border-gray-800 p-6 md:p-8 rounded-3xl shadow-2xl transform scale-95 opacity-0 transition-all duration-300 mx-4"
+            id="account-content">
+            <h2 class="text-xl font-display font-bold text-white mb-1">Your Account</h2>
+            <p class="text-sm text-gray-400 mb-6">Logged in and syncing across devices.</p>
+
+            <div class="space-y-4">
+                <div class="bg-gray-950/50 p-4 rounded-xl border border-gray-800">
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">Logged In
+                        As</label>
+                    <div id="account-identifier" class="text-cyan-400 font-mono text-sm">...</div>
+                </div>
+                <div class="bg-gray-950/50 p-4 rounded-xl border border-gray-800">
+                    <label class="block text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">User ID</label>
+                    <div id="account-user-id" class="text-gray-400 font-mono text-xs truncate">...</div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-3">
+                <button onclick="toggleAccount()"
+                    class="w-full px-5 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 transition-colors text-sm font-semibold">Close</button>
+                <button onclick="handleLogout()"
+                    class="w-full px-5 py-2.5 rounded-xl bg-rose-600/10 border border-rose-500/20 text-rose-400 hover:bg-rose-600/20 transition-colors text-sm font-semibold">
+                    Log Out / Switch Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-[120] hidden items-center justify-center">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="toggleSettings()"></div>
+        <div class="relative w-full max-w-lg bg-gray-900 border border-gray-800 p-6 md:p-8 rounded-3xl shadow-2xl transform scale-95 opacity-0 transition-all duration-300 mx-4"
+            id="settings-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-display font-bold text-white">Daily Settings</h2>
+                <button onclick="toggleSettings()" class="text-gray-500 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-5">
+                <!-- Active Hours -->
+                <div class="bg-gray-950/50 p-5 rounded-2xl border border-gray-800">
+                    <h3 class="text-sm font-bold text-indigo-400 uppercase tracking-wider mb-4">Active Hours</h3>
+                    <div class="flex items-center gap-4">
+                        <div class="flex-1">
+                            <label class="block text-xs text-gray-400 mb-1">Start</label>
+                            <select id="setting-start-time"
+                                class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-indigo-500"></select>
+                        </div>
+                        <div class="text-gray-600 mt-5">to</div>
+                        <div class="flex-1">
+                            <label class="block text-xs text-gray-400 mb-1">End</label>
+                            <select id="setting-end-time"
+                                class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-indigo-500"></select>
+                        </div>
+                    </div>
+                </div>
+                <!-- Frequency (dynamically populated) -->
+                <div class="bg-gray-950/50 p-5 rounded-2xl border border-gray-800">
+                    <h3 class="text-sm font-bold text-indigo-400 uppercase tracking-wider mb-4">Sets Per Hour</h3>
+                    <p class="text-xs text-gray-500 mb-4">How many sets per hour for each exercise?</p>
+                    <div class="space-y-3" id="settings-freq-container">
+                        <!-- Populated dynamically by app.js populateSettingsDropdowns() -->
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="bg-gray-950/50 p-5 rounded-2xl border border-gray-800">
+                    <h3 class="text-sm font-bold text-indigo-400 uppercase tracking-wider mb-4">🔔 Hourly Reminders</h3>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-300">Push Notifications</p>
+                            <p class="text-xs text-gray-500 mt-0.5">Get reminded each active hour</p>
+                        </div>
+                        <button id="notif-toggle" onclick="toggleNotifications()"
+                            class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-300 bg-gray-700"
+                            role="switch" aria-checked="false">
+                            <span id="notif-toggle-dot"
+                                class="inline-block h-5 w-5 transform rounded-full bg-white shadow-lg transition-transform duration-300 translate-x-1"></span>
+                        </button>
+                    </div>
+                    <div id="notif-status" class="text-xs text-gray-600 mt-2"></div>
+                </div>
+
+                <!-- Progressive Overload -->
+                <div id="overload-section" class="bg-gray-950/50 p-5 rounded-2xl border border-amber-500/20 hidden">
+                    <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider mb-3">📈 Progressive Overload
+                    </h3>
+                    <p class="text-xs text-gray-400 mb-3">Based on your performance, here's a suggested increase:</p>
+                    <div id="overload-suggestions" class="space-y-2">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button onclick="applyOverload()"
+                            class="flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-sm font-bold transition-all active:scale-95">
+                            Apply Increase
+                        </button>
+                        <button onclick="dismissOverload()"
+                            class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-400 rounded-xl text-sm font-medium transition-all active:scale-95">
+                            Skip
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 space-y-3">
+                <button onclick="saveSettings()"
+                    class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/30 transition-all active:scale-95 font-bold">
+                    Save Schedule & Rebuild
+                </button>
+                <button onclick="clearAllData()"
+                    class="w-full py-2.5 rounded-xl bg-rose-600/10 border border-rose-500/20 text-rose-400 hover:bg-rose-600/20 transition-colors text-sm font-semibold">
+                    ⚠️ Clear All Data & Restart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="/app.js"></script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('SW registered:', reg.scope))
+                    .catch(err => console.warn('SW registration failed:', err));
+            });
+        }
+    </script>
+</body>
+
+</html>

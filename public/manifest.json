@@ -1,0 +1,23 @@
+{
+    "name": "Hourly Grind",
+    "short_name": "Hourly Grind",
+    "description": "Build discipline, one hour at a time. Track your pushups, squats, and situps throughout the day.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#09090b",
+    "theme_color": "#6366f1",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "categories": [
+        "fitness",
+        "health",
+        "lifestyle"
+    ]
+}
